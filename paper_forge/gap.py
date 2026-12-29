@@ -20,11 +20,12 @@ def gap_report(pattern: dict) -> dict:
     total = supported_q = 0
     for s in pattern["sections"]:
         ok, where = SUPPORT.get(s["type"], SUPPORT["OTHER"])
-        q = s["questions"]
+        q = s["questions"] or 0
         total += q
         supported_q += q if ok else 0
-        row = {"section": s["name"], "type": s["type"], "questions": q, "supported": ok,
-               "where": where, "confidence": s.get("confidence")}
+        row = {"section": s["name"], "type": s["type"], "questions": s["questions"], "supported": ok,
+               "where": where, "confidence": s.get("confidence"),
+               "questionCountUnknown": s["questions"] is None}
         rows.append(row)
         if not ok:
             missing.append(row)
@@ -58,7 +59,8 @@ def largest_remainder(n: int, easy: int, medium: int, hard: int) -> list[int]:
 def difficulty_plan(pattern: dict, easy: int, medium: int, hard: int) -> list[dict]:
     plan = []
     for s in pattern["sections"]:
-        e, m, h = largest_remainder(s["questions"], easy, medium, hard)
+        q = s["questions"] or 0
+        e, m, h = largest_remainder(q, easy, medium, hard)
         plan.append({"section": s["name"], "questions": s["questions"], "easy": e, "medium": m, "hard": h})
     return plan
 

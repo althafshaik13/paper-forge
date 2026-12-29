@@ -43,7 +43,7 @@ def build_plan(pattern: dict, split: tuple[int, int, int], missing: str = "dev")
         else:
             notes.append(f"{s['name']} ({t}): not supported")
             continue
-        e, m, h = largest_remainder(s["questions"], *split)
+        e, m, h = largest_remainder(s["questions"] or 0, *split)
         targets = ["Easy"] * e + ["Medium"] * m + ["Hard"] * h
         plans.append(SectionPlan(s["name"], ty, s.get("topics") or [], s.get("minutes"), targets, pending, image))
     return plans, notes
@@ -54,7 +54,7 @@ def build_coding_plan(pattern: dict, split: tuple[int, int, int]) -> list[dict]:
     out = []
     for s in pattern["sections"]:
         if s["type"] == "CODING":
-            e, m, h = largest_remainder(s["questions"], *split)
+            e, m, h = largest_remainder(s["questions"] or 0, *split)
             out.append({"name": s["name"], "minutes": s.get("minutes"), "topics": s.get("topics") or [],
                         "targets": ["EASY"] * e + ["MEDIUM"] * m + ["HARD"] * h})
     return out

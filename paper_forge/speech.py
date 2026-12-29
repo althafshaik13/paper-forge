@@ -60,7 +60,7 @@ def build_media_plan(pattern: dict, split: tuple[int, int, int]) -> list[dict]:
     for s in pattern["sections"]:
         if s["type"] not in ("AUDIO_LISTENING", "SPEAKING"):
             continue
-        e, m, h = largest_remainder(s["questions"], *split)
+        e, m, h = largest_remainder(s["questions"] or 0, *split)
         targets = ["Easy"] * e + ["Medium"] * m + ["Hard"] * h
         plans.append({"kind": "listening" if s["type"] == "AUDIO_LISTENING" else "speaking",
                       "mode": section_mode(s), "name": s["name"], "minutes": s.get("minutes"),
