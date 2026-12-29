@@ -72,7 +72,7 @@ class ClaudeCode:
     Usage counts against your plan's limits. The dollar figures are the list-price equivalent reported by the tool, not a bill.
     """
 
-    TIMEOUT = 900
+    TIMEOUT = 1800
 
     def __init__(self, cfg: Config, tracker: CostTracker):
         self.cfg, self.tracker = cfg, tracker
@@ -105,9 +105,10 @@ class ClaudeCode:
         effort = (self.cfg.claude_code_effort or {}).get(model)
         if effort:
             cmd += ["--effort", effort]
+        env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
         try:
             r = subprocess.run(cmd, input=user, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                               timeout=self.TIMEOUT, cwd=self.workdir)
+                               timeout=self.TIMEOUT, cwd=self.workdir, env=env)
         except subprocess.TimeoutExpired as e:
             raise RuntimeError(f"Claude Code did not answer within {self.TIMEOUT // 60} minutes ({label}).") from e
         finally:
